@@ -83,17 +83,17 @@
         </section>
 
         <section class="space-y-2">
-          <h3 class="text-cyan-400 font-bold text-sm">3. よくある質問（トラブルシューティング）</h3>
-          <div class="space-y-2 bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5">
-            <p><strong class="text-white">Q. 音が出ない：</strong>スマホのマナーモード解除、および各トラックの「MUTE」が赤く点灯（MUTED）していないかご確認ください。</p>
-            <p><strong class="text-white">Q. マイク録音ができない：</strong>ブラウザのアドレスバー付近の権限設定から「マイク」を「許可」にして再読み込みしてください。</p>
+          <h3 class="text-cyan-400 font-bold text-sm">3. キー設定（1=◯）の選び方目安（全12キー対応）</h3>
+          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5 space-y-1 text-xs">
+            <p>・<strong class="text-white">1 = C（標準）：</strong>迷ったときの初期設定。River130オリジナル曲の基本キー。</p>
+            <p>・<strong class="text-white">1 = A（低め -3）：</strong>男性が「原曲キーだと高くて苦しい」ときに歌いやすい黄金キー。</p>
+            <p>・<strong class="text-white">1 = D / F（高め）：</strong>女性ボーカルや明るく歌いたいときにおすすめ。</p>
+            <p class="text-amber-300/90 pt-1">※ミニDAWのキーを実機インスタコード本体のKEYボタンに合わせると、同じ数字ボタンのまま音が重なります。</p>
           </div>
         </section>
 
-        <section class="space-y-1 text-[11px] text-slate-400 border-t border-slate-800 pt-3">
-          <p>※音声・録音データはすべてお使いの端末内（ブラウザ）のみで処理され、外部サーバーへ一切送信されません。</p>
-          <p>※本アプリで打ち込んだコード・ドラム・ベースおよび録音した音声は、100%ユーザーご自身の制作物として公開・商用利用いただけます。</p>
-        </section>
+        <section class="space-y-2">
+          <h3 class="text-cyan-400 font-bold text-sm">4. よくある質問（トラブルシューティング）</h3>
       </div>
       <div class="px-5 py-3 border-t border-slate-800 bg-slate-950/60 text-right">
         <button onclick="closeManual()" class="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs sm:text-sm transition">閉じる</button>
@@ -111,7 +111,7 @@
             <span>🎛️</span> 外部音源ゼロ・ブラウザ完結型マルチトラックスタジオ
           </div>
           <h1 class="text-xl sm:text-2xl font-black text-white tracking-tight">
-            River130 ミニDAW <span class="text-cyan-400 text-base font-bold">v1.2</span>
+            River130 ミニDAW <span class="text-cyan-400 text-base font-bold">v1.3</span>
           </h1>
           <p class="text-xs text-slate-400 mt-0.5">
             ドラム・コード進行・ベース・マイク録音（歌/インスタコード）を1画面に重ねて、WAV / MIDI 書き出し
@@ -159,10 +159,17 @@
           <span class="text-slate-400 font-bold whitespace-nowrap">🎹 キー</span>
           <select id="key-select" onchange="renderChordSelectors()" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-amber-300 font-bold focus:outline-none">
             <option value="0" selected>1 = C</option>
+            <option value="1">1 = Db</option>
             <option value="2">1 = D</option>
+            <option value="3">1 = Eb</option>
+            <option value="4">1 = E</option>
             <option value="5">1 = F</option>
+            <option value="6">1 = F#</option>
             <option value="7">1 = G</option>
+            <option value="8">1 = Ab</option>
             <option value="9">1 = A</option>
+            <option value="10">1 = Bb</option>
+            <option value="11">1 = B</option>
           </select>
         </div>
 
