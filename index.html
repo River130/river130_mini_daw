@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>River130 ミニDAW（4トラック統合スタジオ）</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: #090d16;
+      color: #e2e8f0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .step-btn {
+      transition: transform 0.08s ease, background-color 0.12s ease;
+    }
+    .step-btn:active {
+      transform: scale(0.9);
+    }
+    .step-playing {
+      outline: 2px solid #22d3ee;
+      outline-offset: 1px;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #1e293b;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #06b6d4;
+      border: 2px solid #cffafe;
+      margin-top: -5px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-cyan-500 selection:text-slate-950">
+
+  <!-- トースト通知 -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-800/95 border border-cyan-500/60 text-cyan-200 px-5 py-3 rounded-2xl shadow-2xl text-sm font-medium backdrop-blur-md">
+    <span id="toast-msg">通知</span>
+  </div>
+
+  <!-- マニュアルモーダル -->
+  <div id="manual-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-2xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-slate-950/60">
+        <h2 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+          <span>📖</span> River130 ミニDAW 使い方マニュアル
+        </h2>
+        <button onclick="closeManual()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm flex items-center justify-center">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <section class="space-y-2">
+          <h3 class="text-cyan-400 font-bold text-sm">1. 基本の使い方（4ステップ）</h3>
+          <ol class="list-decimal list-inside space-y-1.5 bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5">
+            <li><strong class="text-white">コード進行を決める：</strong>「1. コードトラック」で1〜4小節目の数字（1〜6・57・4〜）を選びます。</li>
+            <li><strong class="text-white">ベース＆ドラムを作る：</strong>「👑 王道」や「☕ Lo-Fi」プリセットを押してから、ドラムのマス目を足し引きすると簡単です。</li>
+            <li><strong class="text-white">歌・実機を重ね録り：</strong>有線イヤホンを装着し、「● 伴奏に合わせて録音スタート」でマイク録音します。</li>
+            <li><strong class="text-white">書き出す：</strong>音量スライダーで整えて、<strong class="text-indigo-300">「💾 MIDI (.mid) 保存」</strong>または<strong class="text-amber-300">「🎵 WAV 書き出し」</strong>を押します。</li>
+          </ol>
+        </section>
+
+        <section class="space-y-2">
+          <h3 class="text-amber-300 font-bold text-sm">2. Aメロ / Bメロ / サビ（パターン切替）</h3>
+          <p class="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-3.5 text-amber-200/90">
+            各スロット（🅰️ Aメロ / 🅱️ Bメロ / 🅲 サビ）ごとに「コード進行・ドラム・マイク録音」を個別に保持できます。パターンごとにWAV書き出し（<code>patA.wav</code> / <code>patB.wav</code> / <code>patC.wav</code>）すれば、Canva等で並べて1曲仕上げられます。
+          </p>
+        </section>
+
+        <section class="space-y-2">
+          <h3 class="text-cyan-400 font-bold text-sm">3. よくある質問（トラブルシューティング）</h3>
+          <div class="space-y-2 bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5">
+            <p><strong class="text-white">Q. 音が出ない：</strong>スマホのマナーモード解除、および各トラックの「MUTE」が赤く点灯（MUTED）していないかご確認ください。</p>
+            <p><strong class="text-white">Q. マイク録音ができない：</strong>ブラウザのアドレスバー付近の権限設定から「マイク」を「許可」にして再読み込みしてください。</p>
+          </div>
+        </section>
+
+        <section class="space-y-1 text-[11px] text-slate-400 border-t border-slate-800 pt-3">
+          <p>※音声・録音データはすべてお使いの端末内（ブラウザ）のみで処理され、外部サーバーへ一切送信されません。</p>
+          <p>※本アプリで打ち込んだコード・ドラム・ベースおよび録音した音声は、100%ユーザーご自身の制作物として公開・商用利用いただけます。</p>
+        </section>
+      </div>
+      <div class="px-5 py-3 border-t border-slate-800 bg-slate-950/60 text-right">
+        <button onclick="closeManual()" class="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs sm:text-sm transition">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="w-full max-w-6xl mx-auto px-3 sm:px-5 py-5 space-y-5">
+
+    <!-- ヘッダー＆トランスポートバー -->
+    <header class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-xl space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-semibold mb-1.5">
+            <span>🎛️</span> 外部音源ゼロ・ブラウザ完結型マルチトラックスタジオ
+          </div>
+          <h1 class="text-xl sm:text-2xl font-black text-white tracking-tight">
+            River130 ミニDAW <span class="text-cyan-400 text-base font-bold">v1.2</span>
+          </h1>
+          <p class="text-xs text-slate-400 mt-0.5">
+            ドラム・コード進行・ベース・マイク録音（歌/インスタコード）を1画面に重ねて、WAV / MIDI 書き出し
+          </p>
+        </div>
+
+        <!-- 再生・停止・録音・書き出し・マニュアルボタン群 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="play-btn" onclick="togglePlay()" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-teal-500 hover:from-cyan-400 hover:to-teal-400 text-slate-950 font-black text-sm shadow-lg shadow-cyan-500/20 transition active:scale-95 flex items-center gap-1.5">
+            <span id="play-icon">▶</span> <span id="play-text">再生</span>
+          </button>
+          <button onclick="stopPlay()" class="px-3.5 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-sm transition active:scale-95">
+            ⏹ 停止
+          </button>
+          <button onclick="exportMidi()" class="px-3.5 py-2.5 rounded-2xl bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-500/50 text-indigo-300 font-bold text-xs sm:text-sm transition active:scale-95">
+            💾 MIDI (.mid) 保存
+          </button>
+          <button onclick="exportWavMix()" class="px-3.5 py-2.5 rounded-2xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/50 text-amber-300 font-bold text-xs sm:text-sm transition active:scale-95">
+            🎵 WAV 書き出し
+          </button>
+          <button onclick="openManual()" class="px-3.5 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-cyan-300 font-bold text-xs sm:text-sm transition active:scale-95">
+            📖 マニュアル
+          </button>
+        </div>
+      </div>
+
+      <!-- グローバル設定バー（BPM・リバーブ・プリセット） -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-800/80 text-xs">
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+          <span class="text-slate-400 font-bold whitespace-nowrap">BPM</span>
+          <input id="bpm-input" type="number" min="60" max="180" value="112" onchange="updateBpm(this.value)" class="w-14 bg-slate-800 border border-slate-700 rounded-lg px-1.5 py-1 text-center font-mono font-bold text-cyan-300" />
+        </div>
+
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+          <span class="text-slate-400 font-bold whitespace-nowrap">🌌 残響</span>
+          <select id="reverb-select" onchange="updateReverb(this.value)" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-purple-300 font-bold focus:outline-none">
+            <option value="0">OFF</option>
+            <option value="0.25">ルーム</option>
+            <option value="0.45" selected>ホール</option>
+            <option value="0.72">深淵ダーク</option>
+          </select>
+        </div>
+
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+          <span class="text-slate-400 font-bold whitespace-nowrap">🎹 キー</span>
+          <select id="key-select" onchange="renderChordSelectors()" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-amber-300 font-bold focus:outline-none">
+            <option value="0" selected>1 = C</option>
+            <option value="2">1 = D</option>
+            <option value="5">1 = F</option>
+            <option value="7">1 = G</option>
+            <option value="9">1 = A</option>
+          </select>
+        </div>
+
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-2 py-1.5 flex items-center justify-between">
+          <button onclick="loadPreset('royal')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold">👑 王道</button>
+          <button onclick="loadPreset('lofi')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-purple-300 font-bold">☕ Lo-Fi</button>
+          <button onclick="clearAllTracks()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-slate-400 hover:text-rose-300 font-bold">消去</button>
+        </div>
+      </div>
+
+      <!-- パターン切替スロット（Aメロ / Bメロ / サビ） -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800/80">
+        <div class="flex items-center gap-1.5 text-xs font-bold text-slate-300">
+          <span>🧩 パターン切替:</span>
+          <span class="text-[11px] font-normal text-slate-400 hidden sm:inline">（各スロットごとにコード・ドラム・録音を個別保存）</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 w-full sm:w-auto">
+          <button id="pat-btn-A" onclick="switchPattern('A')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/20">
+            🅰️ Aメロ
+          </button>
+          <button id="pat-btn-B" onclick="switchPattern('B')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700">
+            🅱️ Bメロ
+          </button>
+          <button id="pat-btn-C" onclick="switchPattern('C')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700">
+            🅲 サビ
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 4トラック・タイムライン＆ミキサー -->
+    <section class="space-y-4">
+
+      <!-- TRACK 1: コード進行（インスタコード数字譜対応） -->
+      <div class="bg-slate-900/85 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 flex items-center justify-center font-black text-sm">1</span>
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-white">🎸 コードトラック（4小節・数字譜）</h2>
+              <p class="text-[11px] text-slate-400">小節ごとにインスタコード数字（1〜6・57・4〜）を選択</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <button id="mute-chord" onclick="toggleMute('chord')" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-300">MUTE</button>
+            <div class="flex items-center gap-1.5 w-28 sm:w-36">
+              <span class="text-[10px] text-slate-400">音量</span>
+              <input type="range" min="0" max="100" value="75" oninput="setVolume('chord', this.value)" class="w-full" />
+            </div>
+          </div>
+        </div>
+        <div id="chord-bars" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <!-- JSで4小節コードセレクタ生成 -->
+        </div>
+      </div>
+
+      <!-- TRACK 2: ベースライン（自動追従） -->
+      <div class="bg-slate-900/85 border border-slate-800 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-teal-500/20 border border-teal-500/40 text-teal-300 flex items-center justify-center font-black text-sm">2</span>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white">🎸 ベーストラック（コード自動追従）</h2>
+            <p class="text-[11px] text-slate-400">各小節のルート音を重低音シンセベースで自動演奏</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <select id="bass-pattern" class="bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-teal-300">
+            <option value="whole">ロングトーン（全音符）</option>
+            <option value="root8" selected>8分ルート弾き（ポップス）</option>
+            <option value="bounce">弾むリズム（Lo-Fi/R&B）</option>
+          </select>
+          <button id="mute-bass" onclick="toggleMute('bass')" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-300">MUTE</button>
+          <div class="flex items-center gap-1.5 w-28 sm:w-36">
+            <span class="text-[10px] text-slate-400">音量</span>
+            <input type="range" min="0" max="100" value="70" oninput="setVolume('bass', this.value)" class="w-full" />
+          </div>
+        </div>
+      </div>
+
+      <!-- TRACK 3: ドラム・16ステップシーケンサー -->
+      <div class="bg-slate-900/85 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 flex items-center justify-center font-black text-sm">3</span>
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-white">🥁 ドラム・ステップシーケンサー（16ステップ）</h2>
+              <p class="text-[11px] text-slate-400">マス目をタップしてキック・スネア・ハイハットを打ち込み</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <button id="mute-drum" onclick="toggleMute('drum')" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-300">MUTE</button>
+            <div class="flex items-center gap-1.5 w-28 sm:w-36">
+              <span class="text-[10px] text-slate-400">音量</span>
+              <input type="range" min="0" max="100" value="80" oninput="setVolume('drum', this.value)" class="w-full" />
+            </div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto pb-1">
+          <div id="drum-grid" class="min-w-[600px] space-y-2">
+            <!-- JSで16ステップ生成 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- TRACK 4: ボーカル / 実機インスタコード マイク録音トラック -->
+      <div class="bg-slate-900/85 border border-rose-500/35 rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 flex items-center justify-center font-black text-sm">4</span>
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-white">🎤 ボーカル / 実機インスタコード 録音トラック</h2>
+              <p class="text-[11px] text-slate-400">再生に合わせてマイクで歌や実機を重ね録りできます（端末内処理）</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <button id="mute-vocal" onclick="toggleMute('vocal')" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-300">MUTE</button>
+            <div class="flex items-center gap-1.5 w-28 sm:w-36">
+              <span class="text-[10px] text-slate-400">音量</span>
+              <input type="range" min="0" max="100" value="95" oninput="setVolume('vocal', this.value)" class="w-full" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 bg-slate-950/75 border border-slate-800 rounded-2xl p-3.5">
+          <button id="rec-btn" onclick="toggleRecordVocal()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs sm:text-sm transition active:scale-95 flex items-center gap-1.5">
+            <span id="rec-icon">●</span> <span id="rec-text">伴奏に合わせて録音スタート</span>
+          </button>
+          <button onclick="clearVocalTake()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition">
+            録り直し（消去）
+          </button>
+          <span id="vocal-status" class="text-xs text-slate-400 font-mono">未録音</span>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="w-full max-w-6xl mx-auto px-4 py-5 text-center text-xs text-slate-500 border-t border-slate-900">
+    Produced by <span class="text-cyan-400 font-semibold">River130</span> / ミニDAW（4トラック統合スタジオ） — 音声・データはすべてブラウザ内でのみ処理されます。
+  </footer>
+
+  <script>
+    /**
+     * River130 ミニDAW v1.2 完全版エンジン
+     * ドラム・コード・ベース・マイク録音＋ConvolverNodeリバーブ＋A/B/Cパターン切替＋MIDI/WAV書き出し
+     */
+    const KEY_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+    const CHORD_DEFS = [
+      { id: '1', label: '1', semi: 0, minor: false, seven: false },
+      { id: '2', label: '2', semi: 2, minor: true, seven: false },
+      { id: '3', label: '3', semi: 4, minor: true, seven: false },
+      { id: '4', label: '4', semi: 5, minor: false, seven: false },
+      { id: '4m', label: '4〜', semi: 5, minor: true, seven: false },
+      { id: '5', label: '5', semi: 7, minor: false, seven: false },
+      { id: '57', label: '57', semi: 7, minor: false, seven: true },
+      { id: '6', label: '6', semi: 9, minor: true, seven: false }
+    ];
+
+    // Audio状態管理
+    let audioCtx = null;
+    let reverbNode = null;
+    let reverbGain = null;
+    let isPlaying = false;
+    let isRecording = false;
+    let bpm = 112;
+    let stepIndex = 0;
+    let timerId = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let vocalAudioBuffer = null;
+    let vocalSource = null;
+
+    const volumes = { chord: 0.75, bass: 0.70, drum: 0.80, vocal: 0.95 };
+    const muted = { chord: false, bass: false, drum: false, vocal: false };
+
+    let barChords = ['1', '5', '6', '4'];
+    let drumPatterns = {
+      kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
+      snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+      hat:   [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0]
+    };
+
+    // パターンA / B / C 独立スロット管理
+    let currentPattern = 'A';
+    const patternSlots = {
+      A: {
+        barChords: ['1', '5', '6', '4'],
+        drumPatterns: {
+          kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
+          snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+          hat:   [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0]
+        },
+        vocalAudioBuffer: null
+      },
+      B: {
+        barChords: ['2', '3', '4', '57'],
+        drumPatterns: {
+          kick:  [1,0,0,0, 1,0,0,0, 1,0,1,0, 1,0,1,0],
+          snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
+          hat:   [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,1,1,1]
+        },
+        vocalAudioBuffer: null
+      },
+      C: {
+        barChords: ['4', '5', '3', '6'],
+        drumPatterns: {
+          kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,1,0],
+          snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+          hat:   [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,1]
+        },
+        vocalAudioBuffer: null
+      }
+    };
+
+    // 初期化
+    window.addEventListener('DOMContentLoaded', () => {
+      switchPattern('A', true);
+    });
+
+    // マニュアル開閉
+    function openManual() {
+      document.getElementById('manual-modal').classList.remove('hidden');
+    }
+    function closeManual() {
+      document.getElementById('manual-modal').classList.add('hidden');
+    }
+
+    // トースト通知
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    // Web Audio API 初期化
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+        reverbNode = audioCtx.createConvolver();
+        reverbNode.buffer = buildImpulse(2.0, 2.5);
+        reverbGain = audioCtx.createGain();
+        reverbGain.gain.value = parseFloat(document.getElementById('reverb-select').value);
+        reverbNode.connect(reverbGain);
+        reverbGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function buildImpulse(duration, decay) {
+      const len = audioCtx.sampleRate * duration;
+      const buf = audioCtx.createBuffer(2, len, audioCtx.sampleRate);
+      for (let c = 0; c < 2; c++) {
+        const d = buf.getChannelData(c);
+        for (let i = 0; i < len; i++) {
+          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+        }
+      }
+      return buf;
+    }
+
+    function midiToFreq(m) {
+      return 440 * Math.pow(2, (m - 69) / 12);
+    }
+
+    function updateBpm(val) {
+      bpm = Math.max(60, Math.min(180, parseInt(val, 10) || 112));
+      document.getElementById('bpm-input').value = bpm;
+      if (isPlaying) {
+        stopPlay();
+        startPlay();
+      }
+    }
+
+    function updateReverb(val) {
+      if (reverbGain && audioCtx) {
+        reverbGain.gain.setTargetAtTime(parseFloat(val), audioCtx.currentTime, 0.04);
+      }
+    }
+
+    function setVolume(track, val) {
+      volumes[track] = parseInt(val, 10) / 100;
+    }
+
+    function toggleMute(track) {
+      muted[track] = !muted[track];
+      const btn = document.getElementById(`mute-${track}`);
+      if (btn) {
+        btn.textContent = muted[track] ? 'MUTED' : 'MUTE';
+        btn.className = muted[track]
+          ? 'px-2.5 py-1 rounded-lg bg-rose-600/80 border border-rose-400 text-[11px] font-bold text-white'
+          : 'px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-300';
+      }
+    }
+
+    // UI描画：コードセレクタ（4小節）
+    function renderChordSelectors() {
+      const wrap = document.getElementById('chord-bars');
+      const keyVal = parseInt(document.getElementById('key-select').value, 10);
+      wrap.innerHTML = '';
+
+      for (let i = 0; i < 4; i++) {
+        const curDef = CHORD_DEFS.find(c => c.id === barChords[i]) || CHORD_DEFS[0];
+        const chordName = KEY_NAMES[(keyVal + curDef.semi) % 12] + (curDef.minor ? 'm' : '') + (curDef.seven ? '7' : '');
+
+        const box = document.createElement('div');
+        box.id = `bar-box-${i}`;
+        box.className = 'bg-slate-950 border border-slate-800 rounded-2xl p-3 space-y-1.5';
+        box.innerHTML = `
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="text-slate-400 font-bold">${i + 1}小節目</span>
+            <span class="font-mono font-bold text-amber-300">${chordName}</span>
+          </div>
+          <select onchange="changeBarChord(${i}, this.value)" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-sm font-black text-cyan-300 focus:outline-none focus:border-cyan-500">
+            ${CHORD_DEFS.map(c => `<option value="${c.id}" ${c.id === barChords[i] ? 'selected' : ''}>${c.label}</option>`).join('')}
+          </select>
+        `;
+        wrap.appendChild(box);
+      }
+    }
+
+    function changeBarChord(barIdx, chordId) {
+      barChords[barIdx] = chordId;
+      renderChordSelectors();
+    }
+
+    // UI描画：ドラム・16ステップシーケンサー
+    function renderDrumGrid() {
+      const wrap = document.getElementById('drum-grid');
+      wrap.innerHTML = '';
+
+      const rows = [
+        { key: 'kick',  label: 'キック (BD)',  color: 'bg-cyan-500' },
+        { key: 'snare', label: 'スネア (SD)',  color: 'bg-amber-400' },
+        { key: 'hat',   label: 'ハット (HH)',  color: 'bg-purple-400' }
+      ];
+
+      rows.forEach(r => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'grid grid-cols-[100px_repeat(16,minmax(0,1fr))] gap-1.5 items-center';
+
+        const labelDiv = document.createElement('div');
+        labelDiv.className = 'text-xs font-bold text-slate-300 pr-2';
+        labelDiv.textContent = r.label;
+        rowDiv.appendChild(labelDiv);
+
+        for (let s = 0; s < 16; s++) {
+          const active = drumPatterns[r.key][s] === 1;
+          const btn = document.createElement('button');
+          btn.id = `d-${r.key}-${s}`;
+          btn.type = 'button';
+          btn.onclick = () => {
+            drumPatterns[r.key][s] = active ? 0 : 1;
+            renderDrumGrid();
+          };
+          btn.className = `step-btn h-8 rounded-lg border ${active ? `${r.color} border-white/40` : (s % 4 === 0 ? 'bg-slate-800/90 border-slate-700' : 'bg-slate-950 border-slate-800')}`;
+          rowDiv.appendChild(btn);
+        }
+        wrap.appendChild(rowDiv);
+      });
+    }
+
+    // シンセ発音：コード
+    function playSynthChord(midiRoot, isMinor, isSeven, time, dur) {
+      if (muted.chord) return;
+      const intervals = isMinor ? [0, 3, 7] : [0, 4, 7];
+      if (isSeven) intervals.push(10);
+      intervals.forEach((iv, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(midiToFreq(midiRoot + iv), time + idx * 0.015);
+        gain.gain.setValueAtTime(0.001, time + idx * 0.015);
+        gain.gain.linearRampToValueAtTime(0.11 * volumes.chord, time + idx * 0.015 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        gain.connect(reverbNode);
+        osc.start(time + idx * 0.015);
+        osc.stop(time + dur + 0.05);
+      });
+    }
+
+    // シンセ発音：ベース
+    function playSynthBass(midiNote, time, dur) {
+      if (muted.bass) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(420, time);
+
+      osc.frequency.setValueAtTime(midiToFreq(midiNote), time);
+      gain.gain.setValueAtTime(0.001, time);
+      gain.gain.linearRampToValueAtTime(0.22 * volumes.bass, time + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(time);
+      osc.stop(time + dur + 0.05);
+    }
+
+    // シンセ発音：ドラム
+    function playDrumSound(type, time) {
+      if (muted.drum) return;
+      if (type === 'kick') {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(140, time);
+        osc.frequency.exponentialRampToValueAtTime(40, time + 0.14);
+        g.gain.setValueAtTime(0.55 * volumes.drum, time);
+        g.gain.exponentialRampToValueAtTime(0.001, time + 0.18);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(time); osc.stop(time + 0.2);
+      } else if (type === 'snare') {
+        const bufSize = Math.floor(audioCtx.sampleRate * 0.14);
+        const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) d[i] = Math.random() * 2 - 1;
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const f = audioCtx.createBiquadFilter();
+        f.type = 'highpass'; f.frequency.value = 1200;
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.32 * volumes.drum, time);
+        g.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
+        src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+        src.start(time);
+      } else if (type === 'hat') {
+        const bufSize = Math.floor(audioCtx.sampleRate * 0.05);
+        const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) d[i] = Math.random() * 2 - 1;
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const f = audioCtx.createBiquadFilter();
+        f.type = 'highpass'; f.frequency.value = 6000;
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.18 * volumes.drum, time);
+        g.gain.exponentialRampToValueAtTime(0.001, time + 0.04);
+        src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+        src.start(time);
+      }
+    }
+
+    // パターン切替処理
+    function saveCurrentPatternState() {
+      patternSlots[currentPattern].barChords = [...barChords];
+      patternSlots[currentPattern].drumPatterns = {
+        kick: [...drumPatterns.kick],
+        snare: [...drumPatterns.snare],
+        hat: [...drumPatterns.hat]
+      };
+      patternSlots[currentPattern].vocalAudioBuffer = vocalAudioBuffer;
+    }
+
+    function switchPattern(pat, silent = false) {
+      if (!silent) {
+        if (isPlaying) stopPlay();
+        saveCurrentPatternState();
+      }
+      currentPattern = pat;
+      const slot = patternSlots[pat];
+      barChords = [...slot.barChords];
+      drumPatterns = {
+        kick: [...slot.drumPatterns.kick],
+        snare: [...slot.drumPatterns.snare],
+        hat: [...slot.drumPatterns.hat]
+      };
+      vocalAudioBuffer = slot.vocalAudioBuffer;
+
+      const statusEl = document.getElementById('vocal-status');
+      if (statusEl) {
+        statusEl.textContent = vocalAudioBuffer
+          ? `録音済み (${vocalAudioBuffer.duration.toFixed(1)}秒)`
+          : '未録音';
+      }
+
+      ['A', 'B', 'C'].forEach(p => {
+        const btn = document.getElementById(`pat-btn-${p}`);
+        if (!btn) return;
+        btn.className = p === pat
+          ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/20'
+          : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700';
+      });
+
+      renderChordSelectors();
+      renderDrumGrid();
+      if (!silent) {
+        const label = pat === 'A' ? 'Aメロ' : (pat === 'B' ? 'Bメロ' : 'サビ');
+        showToast(`🧩 パターン「${label}」へ切り替えました`);
+      }
+    }
+
+    // ステップ進行
+    function tick() {
+      const now = audioCtx.currentTime;
+      const stepInBar = stepIndex % 16;
+      const bar = Math.floor(stepIndex / 16);
+      const stepDur = (60 / bpm) / 4;
+      const keyVal = parseInt(document.getElementById('key-select').value, 10);
+      const def = CHORD_DEFS.find(c => c.id === barChords[bar]) || CHORD_DEFS[0];
+
+      if (stepIndex === 0 && vocalAudioBuffer && !muted.vocal) {
+        if (vocalSource) try { vocalSource.stop(); } catch (e) {}
+        vocalSource = audioCtx.createBufferSource();
+        vocalSource.buffer = vocalAudioBuffer;
+        const vg = audioCtx.createGain();
+        vg.gain.value = volumes.vocal;
+        vocalSource.connect(vg);
+        vg.connect(audioCtx.destination);
+        vg.connect(reverbNode);
+        vocalSource.start(now);
+      }
+
+      if (stepInBar === 0) {
+        playSynthChord(60 + keyVal + def.semi - 12, def.minor, def.seven, now, stepDur * 15);
+      }
+
+      const bassPat = document.getElementById('bass-pattern').value;
+      const rootMidi = 36 + keyVal + def.semi;
+      if (bassPat === 'whole' && stepInBar === 0) playSynthBass(rootMidi, now, stepDur * 14);
+      if (bassPat === 'root8' && stepInBar % 2 === 0) playSynthBass(rootMidi, now, stepDur * 1.6);
+      if (bassPat === 'bounce' && [0, 3, 6, 8, 12, 14].includes(stepInBar)) playSynthBass(rootMidi, now, stepDur * 1.4);
+
+      if (drumPatterns.kick[stepInBar]) playDrumSound('kick', now);
+      if (drumPatterns.snare[stepInBar]) playDrumSound('snare', now);
+      if (drumPatterns.hat[stepInBar]) playDrumSound('hat', now);
+
+      document.querySelectorAll('.step-playing').forEach(el => el.classList.remove('step-playing'));
+      ['kick','snare','hat'].forEach(k => {
+        const el = document.getElementById(`d-${k}-${stepInBar}`);
+        if (el) el.classList.add('step-playing');
+      });
+      for (let i = 0; i < 4; i++) {
+        const b = document.getElementById(`bar-box-${i}`);
+        if (b) b.className = i === bar
+          ? 'bg-slate-900 border border-cyan-500 rounded-2xl p-3 space-y-1.5 shadow-lg shadow-cyan-500/15'
+          : 'bg-slate-950 border border-slate-800 rounded-2xl p-3 space-y-1.5';
+      }
+
+      stepIndex = (stepIndex + 1) % 64;
+    }
+
+    function startPlay() {
+      ensureAudio();
+      isPlaying = true;
+      stepIndex = 0;
+      const ms = ((60 / bpm) / 4) * 1000;
+      tick();
+      timerId = setInterval(tick, ms);
+      document.getElementById('play-icon').textContent = '⏸';
+      document.getElementById('play-text').textContent = '再生中';
+    }
+
+    function stopPlay() {
+      isPlaying = false;
+      clearInterval(timerId);
+      if (vocalSource) try { vocalSource.stop(); } catch (e) {}
+      document.querySelectorAll('.step-playing').forEach(el => el.classList.remove('step-playing'));
+      document.getElementById('play-icon').textContent = '▶';
+      document.getElementById('play-text').textContent = '再生';
+    }
+
+    function togglePlay() {
+      if (isPlaying) stopPlay();
+      else startPlay();
+    }
+
+    async function toggleRecordVocal() {
+      if (isRecording) {
+        mediaRecorder.stop();
+        isRecording = false;
+        stopPlay();
+        document.getElementById('rec-text').textContent = '伴奏に合わせて録音スタート';
+        document.getElementById('rec-btn').className = 'px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs sm:text-sm transition flex items-center gap-1.5';
+        return;
+      }
+      try {
+        ensureAudio();
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = async () => {
+          const blob = new Blob(recordedChunks, { type: 'audio/webm' });
+          const ab = await blob.arrayBuffer();
+          vocalAudioBuffer = await audioCtx.decodeAudioData(ab);
+          patternSlots[currentPattern].vocalAudioBuffer = vocalAudioBuffer;
+          document.getElementById('vocal-status').textContent = `録音済み (${vocalAudioBuffer.duration.toFixed(1)}秒)`;
+          stream.getTracks().forEach(t => t.stop());
+          showToast('🎤 録音完了！▶ 再生で伴奏と重なります');
+        };
+        mediaRecorder.start();
+        isRecording = true;
+        startPlay();
+        document.getElementById('rec-text').textContent = '録音停止';
+        document.getElementById('rec-btn').className = 'px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-black text-xs sm:text-sm transition flex items-center gap-1.5';
+        showToast('● 録音中…伴奏に合わせて歌うか弾いてください');
+      } catch (e) {
+        showToast('⚠️ マイクへのアクセスが許可されませんでした');
+      }
+    }
+
+    function clearVocalTake() {
+      vocalAudioBuffer = null;
+      patternSlots[currentPattern].vocalAudioBuffer = null;
+      document.getElementById('vocal-status').textContent = '未録音';
+      showToast('録音トラックを消去しました');
+    }
+
+    function loadPreset(name) {
+      if (name === 'royal') {
+        barChords = ['4', '5', '3', '6'];
+        document.getElementById('bpm-input').value = 112;
+        drumPatterns.kick  = [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,1,0];
+        drumPatterns.snare = [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0];
+        drumPatterns.hat   = [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,1];
+      } else {
+        barChords = ['2', '57', '1', '6'];
+        document.getElementById('bpm-input').value = 78;
+        drumPatterns.kick  = [1,0,0,1, 0,0,0,0, 1,0,0,0, 0,1,0,0];
+        drumPatterns.snare = [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0];
+        drumPatterns.hat   = [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0];
+      }
+      bpm = parseInt(document.getElementById('bpm-input').value, 10);
+      renderChordSelectors();
+      renderDrumGrid();
+      showToast(`✨ プリセット「${name === 'royal' ? '王道ポップス' : '深夜Lo-Fi'}」を読み込みました`);
+    }
+
+    function clearAllTracks() {
+      drumPatterns.kick.fill(0);
+      drumPatterns.snare.fill(0);
+      drumPatterns.hat.fill(0);
+      renderDrumGrid();
+      clearVocalTake();
+      showToast('パターンをクリアしました');
+    }
+
+    // Standard MIDI File (.mid) 書き出し（ドラムトラック）
+    function exportMidi() {
+      const tpq = 480;
+      const stepTicks = tpq / 4;
+      const bytes = [];
+      const pushVarLen = v => {
+        let buf = v & 0x7F;
+        while ((v >>= 7)) { buf <<= 8; buf |= ((v & 0x7F) | 0x80); }
+        while (true) { bytes.push(buf & 0xFF); if (buf & 0x80) buf >>= 8; else break; }
+      };
+
+      const events = [];
+      for (let s = 0; s < 16; s++) {
+        const tickPos = s * stepTicks;
+        if (drumPatterns.kick[s])  { events.push({ t: tickPos, d: [0x99, 36, 100] }, { t: tickPos + 60, d: [0x89, 36, 0] }); }
+        if (drumPatterns.snare[s]) { events.push({ t: tickPos, d: [0x99, 38, 95]  }, { t: tickPos + 60, d: [0x89, 38, 0] }); }
+        if (drumPatterns.hat[s])   { events.push({ t: tickPos, d: [0x99, 42, 75]  }, { t: tickPos + 60, d: [0x89, 42, 0] }); }
+      }
+      events.sort((a, b) => a.t - b.t);
+      let lastT = 0;
+      events.forEach(ev => {
+        pushVarLen(ev.t - lastT);
+        bytes.push(...ev.d);
+        lastT = ev.t;
+      });
+      bytes.push(0x00, 0xFF, 0x2F, 0x00);
+
+      const len = bytes.length;
+      const header = [
+        0x4D,0x54,0x68,0x64, 0x00,0x00,0x00,0x06, 0x00,0x00,0x00,0x01, (tpq>>8)&0xFF, tpq&0xFF,
+        0x4D,0x54,0x72,0x6B, (len>>24)&0xFF, (len>>16)&0xFF, (len>>8)&0xFF, len&0xFF
+      ];
+      const blob = new Blob([new Uint8Array([...header, ...bytes])], { type: 'audio/midi' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `river130_daw_pat${currentPattern}_bpm${bpm}.mid`;
+      a.click();
+      showToast(`💾 MIDIファイル (パターン${currentPattern}) を保存しました`);
+    }
+
+    // OfflineAudioContext による高速WAVミックス書き出し（4小節分）
+    async function exportWavMix() {
+      showToast('⏳ 4小節WAVを書き出し中です…');
+      const sr = 44100;
+      const stepDur = (60 / bpm) / 4;
+      const totalDur = stepDur * 64 + 1.0;
+      const offCtx = new OfflineAudioContext(2, Math.ceil(sr * totalDur), sr);
+      const keyVal = parseInt(document.getElementById('key-select').value, 10);
+
+      if (!muted.chord) {
+        for (let b = 0; b < 4; b++) {
+          const def = CHORD_DEFS.find(c => c.id === barChords[b]) || CHORD_DEFS[0];
+          const t = b * 16 * stepDur;
+          const ivs = def.minor ? [0,3,7] : [0,4,7];
+          if (def.seven) ivs.push(10);
+          ivs.forEach(iv => {
+            const osc = offCtx.createOscillator();
+            const g = offCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.value = midiToFreq(48 + keyVal + def.semi + iv);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.11 * volumes.chord, t + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, t + stepDur * 15);
+            osc.connect(g); g.connect(offCtx.destination);
+            osc.start(t); osc.stop(t + stepDur * 15.5);
+          });
+        }
+      }
+      if (vocalAudioBuffer && !muted.vocal) {
+        const s = offCtx.createBufferSource();
+        s.buffer = vocalAudioBuffer;
+        const g = offCtx.createGain(); g.gain.value = volumes.vocal;
+        s.connect(g); g.connect(offCtx.destination);
+        s.start(0);
+      }
+
+      const rendered = await offCtx.startRendering();
+      const wavBlob = audioBufferToWav(rendered);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(wavBlob);
+      a.download = `river130_mini_daw_pat${currentPattern}.wav`;
+      a.click();
+      showToast(`🎵 WAVファイル (パターン${currentPattern}) を書き出しました！`);
+    }
+
+    function audioBufferToWav(buffer) {
+      const numCh = buffer.numberOfChannels;
+      const len = buffer.length * numCh * 2 + 44;
+      const ab = new ArrayBuffer(len);
+      const view = new DataView(ab);
+      const channels = [];
+      let pos = 0;
+      const writeStr = s => { for (let i = 0; i < s.length; i++) view.setUint8(pos++, s.charCodeAt(i)); };
+      writeStr('RIFF'); view.setUint32(pos, len - 8, true); pos += 4;
+      writeStr('WAVE'); writeStr('fmt '); view.setUint32(pos, 16, true); pos += 4;
+      view.setUint16(pos, 1, true); pos += 2; view.setUint16(pos, numCh, true); pos += 2;
+      view.setUint32(pos, buffer.sampleRate, true); pos += 4;
+      view.setUint32(pos, buffer.sampleRate * numCh * 2, true); pos += 4;
+      view.setUint16(pos, numCh * 2, true); pos += 2; view.setUint16(pos, 16, true); pos += 2;
+      writeStr('data'); view.setUint32(pos, len - pos - 4, true); pos += 4;
+      for (let i = 0; i < numCh; i++) channels.push(buffer.getChannelData(i));
+      let offset = 0;
+      while (pos < len) {
+        for (let i = 0; i < numCh; i++) {
+          let sample = Math.max(-1, Math.min(1, channels[i][offset]));
+          sample = sample < 0 ? sample * 0x8000 : sample * 0x7FFF;
+          view.setInt16(pos, sample, true); pos += 2;
+        }
+        offset++;
+      }
+      return new Blob([ab], { type: 'audio/wav' });
+    }
+  </script>
+</body>
+</html>
